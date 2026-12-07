@@ -153,12 +153,28 @@
     font-size:11px;font-family:inherit;padding:0}
   .tclose:hover{color:var(--err)}
 
+  /* 手机访问提示：只在以 VD_LAN=1 启动时出现，平时不占地方 */
+  .lanbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;
+    padding:9px 12px;border-radius:10px;background:rgba(255,176,32,.07);
+    border:1px solid rgba(255,176,32,.22);font-size:11.5px;color:var(--muted)}
+  .lanbar[hidden]{display:none}
+  .lanbar b{color:var(--accent);font-weight:600;font-size:12px;
+    font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+
   @media (max-width:520px){
+    .wrap{padding:0 14px 52px}
     .inputrow{flex-direction:column}
     .inputrow input{height:44px}
     .btn{height:44px;width:100%}
     .btn.sm{height:32px;width:auto}
     .head .thumb{width:84px}
+    /* 手机上拇指点选，目标别太小 */
+    .pick{padding:10px 13px;font-size:13px}
+    .hbtn{height:36px;padding:0 10px}
+    .action{flex-wrap:wrap}
+    .dh input{height:42px}
+    .dhx{width:42px;height:42px}
+    .lanbar{font-size:12px}
   }
 
   /* 顶栏记录入口 */
@@ -253,6 +269,12 @@
       <span class="box"></span>
       <span id="ckLabel">借用浏览器登录态</span>
     </label>
+  </div>
+
+  <div class="lanbar" id="lanbar" hidden>
+    <span>手机连同一个 WiFi，浏览器打开</span>
+    <b id="lanurl">—</b>
+    <button class="link" id="lanCopy">复制</button>
   </div>
 
   <div class="card" id="card">
@@ -680,6 +702,12 @@ fetch('/api/browsers').then(r => r.json()).then(d => {
 
 fetch('/api/health').then(r => r.json()).then(d => {
   if (d.yt_dlp) $('#ver').textContent = 'yt-dlp ' + d.yt_dlp;
+  // 只有以局域网模式启动时后端才给 lan 字段，此时提示手机该打开哪个地址
+  if (d.lan && d.lan.length) {
+    $('#lanurl').textContent = d.lan[0];
+    $('#lanbar').hidden = false;
+    $('#lanCopy').onclick = () => copyText(d.lan[0]);
+  }
 }).catch(() => {});
 
 const preset = new URLSearchParams(location.search).get('url');

@@ -4,6 +4,7 @@
 启动：python app.py   默认 http://127.0.0.1:8765
 """
 import os
+import socket
 import sys
 import urllib.parse
 
@@ -75,9 +76,47 @@ def index():
     return FileResponse(os.path.join(BASE_DIR, "static", "index.html"))
 
 
+PORT = int(os.environ.get("PORT", "8765"))
+# 默认只听本机。VD_LAN=1 才对外监听，手机才连得上。
+# 默认不开是出于安全：这个服务没有鉴权，同网段谁都能用。
+LAN = os.environ.get("VD_LAN") == "1"
+
+_lan_cache = None
+
+
+def _lan_ips() -> list:
+    """本机局域网 IPv4。手机和电脑连同一个 WiFi 时，用的就是这些地址。
+
+    结果缓存下来：网络地址基本不变，不必每个请求都去查一次 DNS。
+    """
+    global _lan_cache
+    if _lan_cache is not None:
+        return _lan_cache
+    ips = []
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip.startswith(("127.", "169.254.")) or ip in ips:
+                continue
+            ips.append(ip)
+    except Exception:
+        pass
+    _lan_cache = ips
+    return ips
+
+
+def _lan_urls() -> list:
+    return ["http://%s:%d" % (ip, PORT) for ip in _lan_ips()]
+
+
 @app.get("/api/health")
 def health():
-    return {"ok": True, "yt_dlp": __import__("yt_dlp").version.__version__}
+    out = {"ok": True, "yt_dlp": __import__("yt_dlp").version.__version__}
+    if LAN:
+        urls = _lan_urls()
+        if urls:
+            out["lan"] = urls      # 前端据此提示"手机打开这个地址"
+    return out
 
 
 @app.get("/api/browsers")
@@ -186,7 +225,14 @@ def api_reveal(hid: str):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "8765"))
     if sys.stdout:      # pythonw 无控制台时 stdout 是 None，避免 print 崩掉
-        print("\n  视频下载器已启动 →  http://127.0.0.1:%d\n" % port)
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+        print("\n  视频下载器已启动 →  http://127.0.0.1:%d" % PORT)
+        if LAN:
+            urls = _lan_urls()
+            if urls:
+                print("  手机访问（连同一个 WiFi）→  %s" % urls[0])
+            else:
+                print("  手机访问已开启，但没探测到局域网 IP，用 ipconfig 看一下")
+        print()
+    uvicorn.run(app, host="0.0.0.0" if LAN else "127.0.0.1",
+                port=PORT, log_level="warning")
