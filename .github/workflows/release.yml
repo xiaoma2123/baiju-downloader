@@ -49,6 +49,32 @@ jobs:
         run: |
           gh release delete "${{ github.ref_name }}" --yes || true
 
+      - name: 冒烟测试（解压后真的能启动）
+        shell: pwsh
+        run: |
+          Expand-Archive -Path "dist/Baiju-win64.zip" -DestinationPath smoke -Force
+          $exe = (Get-ChildItem -Path smoke -Filter *.exe -Recurse | Select-Object -First 1).FullName
+          Write-Host "启动 $exe"
+          Start-Process -FilePath $exe -ArgumentList "--no-browser"
+
+          $ok = $false
+          for ($i = 0; $i -lt 120; $i++) {
+            Start-Sleep -Milliseconds 500
+            try {
+              $r = Invoke-WebRequest "http://127.0.0.1:8765/api/health" -TimeoutSec 2 -UseBasicParsing
+              if ($r.StatusCode -eq 200) {
+                Write-Host "服务就绪：$($r.Content)"
+                $ok = $true
+                break
+              }
+            } catch { }
+          }
+          if (-not $ok) {
+            Get-ChildItem -Path smoke -Filter "*.log" -Recurse | ForEach-Object { Get-Content $_.FullName }
+            throw "冒烟测试失败：exe 没能在 60 秒内起服务"
+          }
+          Get-Process | Where-Object { $_.ProcessName -like "*" } | Out-Null
+
       - name: 发布
         uses: softprops/action-gh-release@v2
         with:
