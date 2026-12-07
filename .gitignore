@@ -21,3 +21,9 @@ env/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 打包产物（由 CI 或本地构建生成，不入库）
+build/
+dist/
+build_deps/
+*.zip

@@ -4,7 +4,25 @@
 
 yt-dlp 负责解析，本地网页做界面，下载记录留在自己电脑上。支持最高 8K、Hi-Res 无损音频、杜比视界 / HDR。
 
-## 用法
+## 下载安装包（推荐）
+
+去 [Releases](https://github.com/xiaoma2123/baiju-downloader/releases) 下 `白驹-win64.zip`：
+
+1. 解压到一个固定的目录（别放桌面，容易误删）
+2. 双击 `白驹.exe`，几秒后浏览器自动打开
+
+**不需要装 Python**，运行时和 ffmpeg 都在包里。第一次启动 Windows 会问防火墙，选「允许访问」。
+
+想在桌面放图标：右键 `白驹.exe` → 发送到 → 桌面快捷方式。
+
+想用手机访问：给这个快捷方式的目标末尾加一个空格和 `--lan`，详细步骤在压缩包里的 `使用说明.txt`。
+
+> 解压后约 150 MB，其中 100 MB 是随包的 ffmpeg（合并音视频、抽封面全靠它）。
+> 目前只有 Windows 64 位；macOS / Linux 请从源码运行。
+
+## 从源码运行
+
+适合想改代码、或用 macOS / Linux 的人。
 
 **双击桌面上的「视频下载器」图标**，浏览器自动打开 <http://127.0.0.1:8765>。
 
@@ -112,9 +130,14 @@ B站 8K、大会员、部分抖音/小红书内容要登录态。打开「借用
 ## 目录结构
 
 ```
+launcher.py        exe 的入口：起服务、开浏览器、单实例检测（--lan / --no-browser）
 app.py             FastAPI 路由：解析 / 下载 / 任务列表 / 取文件 / 下载记录
 downloader.py      yt-dlp 封装：流挑选、多产物、弹幕转 ASS、音乐封装、看门狗、记录持久化
 static/index.html  单页前端（无构建步骤）
+baiju.spec         PyInstaller 打包配置（把 ffmpeg、static、yt-dlp 一起收进包里）
+build.py           一键构建：PyInstaller → 整理 → 打成 白驹-win64.zip
+使用说明.txt        给普通用户的说明，会随包发出去
+.github/workflows/release.yml  推 tag 自动打包并发布 Release
 打开.vbs           桌面入口（缺依赖先装上，再启动 + 开浏览器，UTF-16LE）
 手机访问.vbs       切到局域网模式，手机同 WiFi 可访问
 安装依赖.bat       装依赖，直连失败自动换清华镜像重试

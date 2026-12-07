@@ -22,9 +22,18 @@ from pydantic import BaseModel, field_validator
 
 import downloader
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# 打包成 exe 后有两种目录：
+#   BASE_DIR —— exe 所在目录，用来放 downloads/ 和 data/（用户可见、可写）
+#   RES_DIR  —— 打包进去的只读资源（static/），在临时解包目录里
+if getattr(sys, "frozen", False):
+    BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
+    RES_DIR = getattr(sys, "_MEIPASS", BASE_DIR)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    RES_DIR = BASE_DIR
+
 app = FastAPI(title="视频下载器", docs_url=None, redoc_url=None)
-app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+app.mount("/static", StaticFiles(directory=os.path.join(RES_DIR, "static")), name="static")
 
 ALLOWED_BROWSERS = ("chrome", "edge", "firefox", "brave")
 ALLOWED_QUALITY = {"best", "4320", "2160", "1440", "1080", "720", "480", "360", "240"}
@@ -73,7 +82,7 @@ class DownloadIn(LinkIn):
 
 @app.get("/")
 def index():
-    return FileResponse(os.path.join(BASE_DIR, "static", "index.html"))
+    return FileResponse(os.path.join(RES_DIR, "static", "index.html"))
 
 
 PORT = int(os.environ.get("PORT", "8765"))

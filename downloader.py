@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import traceback
@@ -22,12 +23,38 @@ from concurrent.futures import ThreadPoolExecutor
 import imageio_ffmpeg
 import yt_dlp
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# 打包成 exe 后，代码跑在临时解包目录里（只读且每次启动都变），
+# 下载记录和视频必须落在 exe 自己所在的目录，否则一关就没。
+if getattr(sys, "frozen", False):
+    BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 DOWNLOAD_DIR = os.path.join(BASE_DIR, "downloads")
 DATA_DIR = os.path.join(BASE_DIR, "data")
 HISTORY_PATH = os.path.join(DATA_DIR, "history.json")
 ERROR_LOG = os.path.join(DATA_DIR, "errors.log")
-FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def _ffmpeg_exe() -> str:
+    """优先用随包的 ffmpeg.exe，独立运行时不必依赖 imageio_ffmpeg 的解包目录。
+
+    打包后资源可能落在 exe 同级，也可能落在 _internal（PyInstaller 6 的布局），
+    两处都找一遍。
+    """
+    if getattr(sys, "frozen", False):
+        dirs = [BASE_DIR, getattr(sys, "_MEIPASS", "")]
+        for d in dirs:
+            if not d:
+                continue
+            for name in ("ffmpeg.exe", "ffmpeg"):
+                p = os.path.join(d, name)
+                if os.path.exists(p):
+                    return p
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
+FFMPEG = _ffmpeg_exe()
 
 MAX_WORKERS = 2
 JOB_TTL = 12 * 3600
