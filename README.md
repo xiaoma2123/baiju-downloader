@@ -4,6 +4,14 @@
 
 yt-dlp 负责解析，本地网页做界面，下载记录留在自己电脑上。支持最高 8K、Hi-Res 无损音频、杜比视界 / HDR。
 
+## 界面
+
+![解析一个 B站视频之后：封面、时长、编码、平台列在卡片里，下面是下载内容和画质两组勾选](screenshots/parse-result.png)
+
+上图是粘一个 B站链接、点「解析」之后的样子。卡片先把封面、时长（8:11）、音频编码（AAC 93 kbps）和来源站点摆出来，免得下完了才发现不是要找的那一条。再往下两组勾选：**下载内容**决定要视频、音频、封面、弹幕、字幕、音乐里的哪几样；**画质**决定下多大 —— 最高一档标的是源站给到的上限（这条是 2K），往下几档标着视频流的体积，自己算得清要占多少硬盘。
+
+选好点「下载」，任务就交给后台，关掉网页继续跑，回来看进度和记录。
+
 ## 下载安装包（推荐）
 
 去 [Releases](https://github.com/xiaoma2123/baiju-downloader/releases) 下 `Baiju-win64.zip`：
@@ -137,6 +145,7 @@ static/index.html  单页前端（无构建步骤）
 baiju.spec         PyInstaller 打包配置（把 ffmpeg、static、yt-dlp 一起收进包里）
 build.py           一键构建：PyInstaller → 整理 → 打成 白驹-win64.zip
 使用说明.txt        给普通用户的说明，会随包发出去
+screenshots/       README 里的界面截图
 .github/workflows/release.yml  推 tag 自动打包并发布 Release
 打开.vbs           桌面入口（缺依赖先装上，再启动 + 开浏览器，UTF-16LE）
 手机访问.vbs       切到局域网模式，手机同 WiFi 可访问
