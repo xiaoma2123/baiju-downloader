@@ -1,0 +1,11 @@
+# 统一换行，避免在 Windows / macOS 之间来回改写文件
+* text=auto
+
+# 两个启动脚本是 UTF-16LE（WSH 只认 ANSI 或 UTF-16），
+# 必须按二进制原样存取，做任何换行或编码转换都会让脚本失效
+*.vbs -text
+*.bat text eol=crlf
+
+# 二进制资源
+*.ico binary
+*.png binary
