@@ -41,12 +41,13 @@ jobs:
           test -f "dist/Baiju-win64.zip"
 
       - name: 清掉同名旧发布
-        # 重发同一个 tag 时，旧资产会残留（比如名字打错过的那份），先删干净
+        # 重发同一个 tag 时，旧资产会残留（比如名字打错过的那份），先删干净。
+        # 注意 --cleanup-tag 是开关而不是键值，写成 =false 会直接报错。
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh release delete "${{ github.ref_name }}" --yes --cleanup-tag=false || true
+          gh release delete "${{ github.ref_name }}" --yes || true
 
       - name: 发布
         uses: softprops/action-gh-release@v2
