@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # Windows 跑者默认 cp1252，脚本里的中文 print 会抛 UnicodeEncodeError
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
 jobs:
   build:
     runs-on: windows-latest
