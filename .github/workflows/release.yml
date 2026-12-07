@@ -38,12 +38,12 @@ jobs:
         shell: bash
         run: |
           ls -lh dist
-          test -f "dist/白驹-win64.zip"
+          test -f "dist/Baiju-win64.zip"
 
       - name: 发布
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/白驹-win64.zip
+          files: dist/Baiju-win64.zip
           name: 白驹 ${{ github.ref_name }}
           generate_release_notes: true
           body: |

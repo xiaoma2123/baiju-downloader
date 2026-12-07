@@ -26,7 +26,8 @@ for _s in (sys.stdout, sys.stderr):
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(BASE, "dist")
-ZIP = os.path.join(DIST, "白驹-win64.zip")
+# 包名用 ASCII：GitHub Releases 上传时会吃掉文件名里的中文，变成 "-win64.zip"
+ZIP = os.path.join(DIST, "Baiju-win64.zip")
 STAMP = time.strftime("%Y%m%d-%H%M%S")
 RUN = os.path.join(tempfile.gettempdir(), "baiju_build", STAMP)
 OUT_DIST = os.path.join(RUN, "dist")

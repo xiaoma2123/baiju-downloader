@@ -6,7 +6,7 @@ yt-dlp 负责解析，本地网页做界面，下载记录留在自己电脑上�
 
 ## 下载安装包（推荐）
 
-去 [Releases](https://github.com/xiaoma2123/baiju-downloader/releases) 下 `白驹-win64.zip`：
+去 [Releases](https://github.com/xiaoma2123/baiju-downloader/releases) 下 `Baiju-win64.zip`：
 
 1. 解压到一个固定的目录（别放桌面，容易误删）
 2. 双击 `白驹.exe`，几秒后浏览器自动打开
