@@ -40,6 +40,14 @@ jobs:
           ls -lh dist
           test -f "dist/Baiju-win64.zip"
 
+      - name: 清掉同名旧发布
+        # 重发同一个 tag 时，旧资产会残留（比如名字打错过的那份），先删干净
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release delete "${{ github.ref_name }}" --yes --cleanup-tag=false || true
+
       - name: 发布
         uses: softprops/action-gh-release@v2
         with:
