@@ -1,0 +1,23 @@
+# 运行时产物：下载的文件和记录都不入库
+downloads/
+data/
+*.log
+
+# 本机 Python 解释器路径（各机器不同，由使用者在本地创建）
+python-path.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
